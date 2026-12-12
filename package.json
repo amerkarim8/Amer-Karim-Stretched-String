@@ -1,0 +1,12 @@
+{
+  "name": "amer-karim-stretched-string",
+  "version": "1.0.0",
+  "private": true,
+  "description": "The stretched string by Amer Karim: the wave speed from tension and mass per metre, the harmonics and their wavelengths, and the tension a note needs",
+  "type": "commonjs",
+  "scripts": {
+    "test": "node --test"
+  },
+  "license": "MIT",
+  "author": "Amer Karim"
+}

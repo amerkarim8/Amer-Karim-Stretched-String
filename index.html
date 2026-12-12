@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Amer Karim — Stretched String</title>
+<style>
+:root{--ink:#13212c;--muted:#5b7085;--line:#d8e1e8;--bg:#f5f8fa;--accent:#0b6f9c;--warn:#a3231b}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;color:var(--ink);background:var(--bg);line-height:1.6}
+header{background:var(--ink);color:#fff;padding:18px 20px}
+header h1{margin:0;font-size:1.25rem}
+header p{margin:4px 0 0;color:#b9cddc;font-size:.9rem}
+main{max-width:920px;margin:0 auto;padding:18px}
+section{background:#fff;border:1px solid var(--line);border-radius:10px;padding:16px;margin-bottom:16px}
+h2{margin:0 0 10px;font-size:1.05rem}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
+label{display:block;font-weight:600;font-size:.88rem;margin-bottom:4px}
+input,select{width:100%;font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:#fbfdfe;direction:ltr;text-align:left}
+.hint{color:var(--muted);font-size:.82rem;margin:6px 0 0}
+button{font:inherit;font-weight:600;background:var(--accent);color:#fff;border:0;border-radius:8px;padding:9px 18px;cursor:pointer}
+table{width:100%;border-collapse:collapse;font-size:.92rem;margin-top:8px}
+th,td{border-bottom:1px solid var(--line);padding:6px 4px;text-align:right}
+td.num{font-family:ui-monospace,Menlo,Consolas,monospace;direction:ltr;text-align:left}
+.err{color:var(--warn);font-weight:600}
+.note{background:#f0f7fb;border-radius:8px;padding:8px 10px;margin-top:10px;font-size:.9rem}
+footer{color:var(--muted);font-size:.82rem;text-align:center;padding:8px 0 24px}
+</style>
+<header>
+  <h1>Amer Karim — Stretched String</h1>
+  <p>سرعة الموجة على الوتر، والتوافقيات، وقوة الشد اللي النغمة محتاجاها</p>
+</header>
+<main>
+<section>
+  <h2>1) سرعة الموجة والتوافقيات</h2>
+  <div class="grid">
+    <div><label for="t">قوة الشد (N)</label><input id="t" value="100"></div>
+    <div><label for="mu">الكتلة لكل متر (kg/m)</label><input id="mu" value="0.01"></div>
+    <div><label for="L">طول الوتر (m)</label><input id="L" value="1"></div>
+    <div><label for="n">عدد التوافقيات في الجدول</label><input id="n" value="5"></div>
+  </div>
+  <p class="hint">v = √(T ÷ μ)، وتردد التوافقية n هو n v ÷ 2L، والطول الموجي 2L ÷ n.</p>
+  <p style="margin-top:12px"><button onclick="runString()">احسب</button></p>
+  <div id="sout"></div>
+</section>
+
+<section>
+  <h2>2) قوة الشد المطلوبة لنغمة</h2>
+  <div class="grid">
+    <div><label for="f">التردد المطلوب (Hz)</label><input id="f" value="440"></div>
+    <div><label for="L2">طول الوتر (m)</label><input id="L2" value="0.65"></div>
+    <div><label for="mu2">الكتلة لكل متر (kg/m)</label><input id="mu2" value="0.004"></div>
+    <div><label for="n2">التوافقية</label><input id="n2" value="1"></div>
+  </div>
+  <p class="hint">T = μ (2 L f ÷ n)².</p>
+  <p style="margin-top:12px"><button onclick="runTension()">احسب</button></p>
+  <div id="tout"></div>
+</section>
+
+<section>
+  <h2>3) الكتلة لكل متر من قطر السلك</h2>
+  <div class="grid">
+    <div><label for="d">القطر (mm)</label><input id="d" value="1"></div>
+    <div><label for="rho">الكثافة (kg/m³)</label><input id="rho" value="7800"></div>
+  </div>
+  <p class="hint">μ = ρ × مساحة المقطع، والمساحة = π (d ÷ 2)².</p>
+  <p style="margin-top:12px"><button onclick="runMu()">احسب</button></p>
+  <div id="mout"></div>
+</section>
+<footer>Amer Karim · الأوتار المشدودة · الشد بالنيوتن والكتلة لكل متر بالكيلوجرام/متر</footer>
+</main>
+<script src="lib.js"></script>
+<script>
+function row(t, v) { return '<tr><th>' + t + '</th><td class="num">' + v + '</td></tr>'; }
+function fail(id, e) { document.getElementById(id).innerHTML = '<p class="err">' + e.message + '</p>'; }
+function num(x, d) { return Number(x).toLocaleString('en-US', { maximumFractionDigits: d === undefined ? 4 : d }); }
+function v(id) { return document.getElementById(id).value; }
+
+function runString() {
+  try {
+    var rows = StretchedString.harmonics(v('L'), v('t'), v('mu'), v('n')).map(function (h) {
+      return '<tr><td class="num">' + h.n + '</td><td class="num">' + num(h.wavelength) + '</td><td class="num">' + num(h.frequency) + '</td></tr>';
+    }).join('');
+    document.getElementById('sout').innerHTML = '<table>' +
+      row('سرعة الموجة (m/s)', num(StretchedString.speed(v('t'), v('mu')))) +
+      row('التردد الأساسي (Hz)', num(StretchedString.fundamental(v('L'), v('t'), v('mu')))) +
+      '</table><table><tr><th>التوافقية</th><th>الطول الموجي (m)</th><th>التردد (Hz)</th></tr>' + rows + '</table>';
+  } catch (e) { fail('sout', e); }
+}
+
+function runTension() {
+  try {
+    var t = StretchedString.tensionFor(v('f'), v('L2'), v('mu2'), v('n2'));
+    document.getElementById('tout').innerHTML = '<table>' +
+      row('قوة الشد المطلوبة (N)', num(t)) +
+      row('التردد اللي بتديه (Hz)', num(StretchedString.harmonicFrequency(v('n2'), v('L2'), t, v('mu2')))) + '</table>';
+  } catch (e) { fail('tout', e); }
+}
+
+function runMu() {
+  try {
+    document.getElementById('mout').innerHTML = '<table>' +
+      row('الكتلة لكل متر (kg/m)', num(StretchedString.massPerLength(v('d'), v('rho')), 8)) + '</table>';
+  } catch (e) { fail('mout', e); }
+}
+</script>
+</html>
